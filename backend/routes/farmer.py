@@ -1,9 +1,10 @@
 from flask import Blueprint, request, jsonify
-from models.db import seeds_collection, logs_collection
+from models.db import seeds_collection, logs_collection, verification_reports_collection
 from blockchain.web3_interface import check_uid_on_blockchain, mark_uid_as_used_on_blockchain
 from utils.uid_generator import validate_uid
 import hashlib
 import datetime
+import uuid
 
 farmer_bp = Blueprint('farmer', __name__)
 
@@ -111,10 +112,31 @@ def verify_uid():
     }
     logs_collection.insert_one(log_entry)
 
+    # 6. Generate Verification Report
+    verification_date = datetime.datetime.utcnow()
+    expiry_date = verification_date + datetime.timedelta(days=365)
+    
+    report = {
+        "report_id": str(uuid.uuid4()),
+        "uid": uid,
+        "seed_name": seed_details.get('seed_name', 'Unknown') if seed_details else "N/A",
+        "batch_number": seed_details.get('batch_number', 'Unknown') if seed_details else "N/A",
+        "manufacturer_email": seed_details.get('manufacturer_email', 'Unknown') if seed_details else "N/A",
+        "manufacturing_date": seed_details.get('created_at', 'Unknown') if seed_details else "N/A",
+        "verification_result": result, # REAL, FAKE, DUPLICATE
+        "verification_date": verification_date,
+        "expiry_date": expiry_date,
+        "is_active": True
+    }
+    
+    verification_reports_collection.insert_one(report)
+    report['_id'] = str(report['_id'])
+
     return jsonify({
         "result": result,
         "reason": reason,
-        "seed_details": seed_details
+        "seed_details": seed_details,
+        "report": report
     }), status_code
 
 @farmer_bp.route('/report-fake', methods=['POST'])

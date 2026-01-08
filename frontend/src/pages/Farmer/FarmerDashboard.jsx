@@ -5,6 +5,19 @@ import { ShieldCheck, ShieldAlert, ShieldQuestion } from 'lucide-react';
 
 const API_BASE = 'http://localhost:5000/api/farmer';
 
+const ReportRow = ({ label, value, isBold, isStatus }) => (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ color: '#64748b', fontSize: '0.95rem' }}>{label}</span>
+        <span style={{
+            fontWeight: isBold ? '700' : '500',
+            color: isStatus ? (value === 'ORIGINAL' ? '#16a34a' : 'red') : '#334155',
+            fontSize: isBold ? '1rem' : '0.95rem'
+        }}>
+            {value}
+        </span>
+    </div>
+);
+
 const FarmerDashboard = () => {
     const [uid, setUid] = useState('');
     const [result, setResult] = useState(null);
@@ -92,35 +105,63 @@ const FarmerDashboard = () => {
                         </form>
 
                         {result && (
-                            <div style={{
-                                marginTop: '30px',
-                                padding: '30px',
-                                borderRadius: '24px',
-                                background: getStatusInfo(result.result).bg,
-                                border: `2px solid ${getStatusInfo(result.result).color}`,
-                                animation: 'fadeIn 0.5s ease'
-                            }}>
-                                <div style={{ color: getStatusInfo(result.result).color, display: 'flex', justifyContent: 'center', marginBottom: '15px' }}>
-                                    {getStatusInfo(result.result).icon}
+                            <>
+                                {/* Main Visual Result Card */}
+                                <div style={{
+                                    marginTop: '30px',
+                                    padding: '30px',
+                                    borderRadius: '24px',
+                                    background: getStatusInfo(result.result).bg,
+                                    border: `2px solid ${getStatusInfo(result.result).color}`,
+                                    animation: 'fadeIn 0.5s ease',
+                                    marginBottom: '30px'
+                                }}>
+                                    <div style={{ color: getStatusInfo(result.result).color, display: 'flex', justifyContent: 'center', marginBottom: '15px' }}>
+                                        {getStatusInfo(result.result).icon}
+                                    </div>
+                                    <h2 style={{ color: getStatusInfo(result.result).color, marginBottom: '8px', fontSize: '1.8rem' }}>{getStatusInfo(result.result).title}</h2>
+                                    <p style={{ color: '#334155', fontWeight: '500' }}>{getStatusInfo(result.result).desc}</p>
                                 </div>
-                                <h2 style={{ color: getStatusInfo(result.result).color, marginBottom: '8px', fontSize: '1.8rem' }}>{getStatusInfo(result.result).title}</h2>
-                                <p style={{ color: '#334155', fontWeight: '500' }}>{getStatusInfo(result.result).desc}</p>
 
-                                {result.result === 'ORIGINAL' && (
-                                    <div style={{ marginTop: '20px', padding: '15px', background: 'rgba(255,255,255,0.6)', borderRadius: '12px', textAlign: 'left' }}>
-                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                                {/* Official Verification Report (Auto-Generated) */}
+                                {result.report && (
+                                    <div className="glass-card" style={{ textAlign: 'left', border: '1px solid #e2e8f0', background: 'white' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid #f1f5f9', paddingBottom: '15px' }}>
                                             <div>
-                                                <small style={{ color: '#64748b' }}>Variety</small>
-                                                <div style={{ fontWeight: '700', color: '#0f172a' }}>{result.seed_details?.seed_name}</div>
+                                                <h3 style={{ margin: 0, color: 'var(--primary-dark)', fontSize: '1.2rem' }}>📄 Seed Verification Report</h3>
+                                                <small style={{ color: '#64748b' }}>Generated on {new Date(result.report.verification_date).toLocaleDateString()}</small>
                                             </div>
-                                            <div>
-                                                <small style={{ color: '#64748b' }}>Batch</small>
-                                                <div style={{ fontWeight: '700', color: '#0f172a' }}>{result.seed_details?.batch_number}</div>
+                                            <div style={{
+                                                background: new Date() > new Date(result.report.expiry_date) ? '#fee2e2' : '#dcfce7',
+                                                color: new Date() > new Date(result.report.expiry_date) ? '#dc2626' : '#15803d',
+                                                fontWeight: '700',
+                                                padding: '6px 14px',
+                                                borderRadius: '20px',
+                                                fontSize: '0.85rem',
+                                                textTransform: 'uppercase'
+                                            }}>
+                                                {new Date() > new Date(result.report.expiry_date) ? 'EXPIRED' : 'ACTIVE REPORT'}
                                             </div>
+                                        </div>
+
+                                        {/* Report Details Grid */}
+                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '15px' }}>
+                                            <ReportRow label="UID Reference" value={result.report.uid} />
+                                            <ReportRow label="Seed Variety" value={result.report.seed_name} isBold />
+                                            <ReportRow label="Batch Number" value={result.report.batch_number} />
+                                            <ReportRow label="Manufacturer" value={result.report.manufacturer_email} />
+                                            <ReportRow label="Mfg. Date" value={result.report.manufacturing_date !== 'N/A' ? new Date(result.report.manufacturing_date).toLocaleDateString() : 'N/A'} />
+                                            <div style={{ borderTop: '1px dashed #cbd5e1', margin: '10px 0' }}></div>
+                                            <ReportRow label="Verification Status" value={result.report.verification_result} isStatus />
+                                            <ReportRow label="Report Expires On" value={new Date(result.report.expiry_date).toLocaleDateString()} />
+                                        </div>
+
+                                        <div style={{ marginTop: '20px', fontSize: '0.8rem', color: '#94a3b8', textAlign: 'center', fontStyle: 'italic' }}>
+                                            This report is automatically generated by SeedGuard Blockchain and is valid for 1 year.
                                         </div>
                                     </div>
                                 )}
-                            </div>
+                            </>
                         )}
                     </div>
 

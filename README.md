@@ -22,6 +22,8 @@ SeedGuard is a premium, real-world inspired application designed to combat the i
   - ✅ **ORIGINAL:** Authentic and verified for the first time.
   - ⚠️ **DUPLICATE:** Authentic but already scanned (potential re-use/refill fraud).
   - ❌ **FAKE:** Not found on the blockchain or tampered with.
+- **Verification Reports:** Automatically generates a detailed **PDF-style Report Card** for every scan.
+  - **Expiry:** Reports remain active for **1 Year** from the date of verification.
 - **History:** "Recent Scans" list to keep track of verified bags.
 
 ### 🛡️ 4. Admin Analytics Hub
