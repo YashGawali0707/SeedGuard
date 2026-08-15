@@ -122,4 +122,4 @@ SeedGuard/
 
 ---
 
-🚀 **Developed for Road2Tech**
+🚀 **Developed for Yash Gawali & Company**

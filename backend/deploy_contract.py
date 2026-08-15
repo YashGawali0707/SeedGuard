@@ -8,7 +8,11 @@ load_dotenv()
 
 # Configuration
 BLOCKCHAIN_URL = os.getenv('BLOCKCHAIN_URL', 'http://127.0.0.1:7545')
-CONTRACT_PATH = r"v:\Road2Tech\project_11\SeedGuard\blockchain\SeedGuard.sol"
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CONTRACT_PATH = os.path.join(BASE_DIR, "..", "blockchain", "SeedGuard.sol")
+
 
 def deploy():
     # Connect to Ganache
@@ -50,7 +54,7 @@ def deploy():
     print(f"Contract deployed at: {contract_address}")
     
     # Update .env file
-    env_path = r"v:\Road2Tech\project_11\SeedGuard\backend\.env"
+    env_path = r"C:\Users\gawal\OneDrive\Desktop\seedguard project\SeedGuard\backend\.env"
     with open(env_path, 'r') as f:
         lines = f.readlines()
     
